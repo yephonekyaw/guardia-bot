@@ -1,7 +1,7 @@
 """
 ADK FunctionTools used by the pipeline agents.
 
-- medgemma_reason: Calls MedGemma via a Vertex AI dedicated endpoint.
+- medgemma_reason: Calls MedGemma via a Kaggle notebook + ngrok HTTP server.
 - vector_search: Retrieves relevant chunks from the user's ChromaDB collection.
 - sqlite_get_records: Returns structured health records from SQLite.
 """
@@ -9,6 +9,7 @@ ADK FunctionTools used by the pipeline agents.
 import json
 import logging
 
+import requests
 from google.adk.tools.tool_context import ToolContext
 
 from guardia.config import settings
@@ -22,39 +23,20 @@ logger = logging.getLogger(__name__)
 
 def _call_medgemma(prompt: str, system_instruction: str = "") -> str:
     """
-    Low-level call to the MedGemma Vertex AI dedicated endpoint.
+    Low-level call to the FastAPI MedGemma server running on Kaggle via ngrok.
 
-    MedGemma endpoints deployed from Model Garden use the OpenAI-compatible
-    chatCompletions request format, called via aiplatform.Endpoint.predict().
+    POST /predict expects: {"system_instruction": str, "prompt": str, "max_tokens": int}
+    Returns: {"content": str}
     """
-    from google.cloud import aiplatform
-
-    aiplatform.init(project=settings.gcp_project, location=settings.gcp_region)
-
-    endpoint = aiplatform.Endpoint(
-        endpoint_name=settings.medgemma_endpoint_id,
-        location=settings.gcp_region,
-    )
-
-    messages = []
-    if system_instruction:
-        messages.append({"role": "system", "content": system_instruction})
-    messages.append({"role": "user", "content": prompt})
-
-    instances = [
-        {
-            "@requestFormat": "chatCompletions",
-            "messages": messages,
-            "max_tokens": 1024,
-            "temperature": 0.3,
-        }
-    ]
-
-    response = endpoint.predict(
-        instances=instances,
-        use_dedicated_endpoint=True,
-    )
-    return response.predictions[0]["choices"][0]["message"]["content"]
+    url = settings.medgemma_base_url.rstrip("/") + "/predict"
+    payload = {
+        "system_instruction": system_instruction,
+        "prompt": prompt,
+        "max_tokens": 1024,
+    }
+    response = requests.post(url, json=payload, timeout=120)
+    response.raise_for_status()
+    return response.json()["content"]
 
 
 # ---------------------------------------------------------------------------

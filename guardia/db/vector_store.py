@@ -1,5 +1,5 @@
 """
-ChromaDB-backed vector store using Vertex AI text-embedding-004 embeddings.
+ChromaDB-backed vector store using Google AI Studio text-embedding-004 embeddings.
 
 Each user gets a dedicated ChromaDB collection (user_{telegram_id}),
 ensuring complete per-user data isolation.
@@ -12,10 +12,15 @@ from pathlib import Path
 from typing import Any
 
 import chromadb
+from google import genai
+from google.genai import types as genai_types
 from chromadb import Collection
 from chromadb.api import ClientAPI
 
 from guardia.config import settings
+
+# Instantiate client once at module load time
+_genai_client = genai.Client(api_key=settings.google_api_key)
 
 logger = logging.getLogger(__name__)
 
@@ -40,21 +45,20 @@ def get_chroma_client() -> ClientAPI:
 # ---------------------------------------------------------------------------
 
 def _embed_texts(texts: list[str]) -> list[list[float]]:
-    """Call Vertex AI text-embedding-004 in batches of 5."""
-    import vertexai
-    from vertexai.language_models import TextEmbeddingModel
-
-    vertexai.init(project=settings.gcp_project, location=settings.gcp_region)
-    model = TextEmbeddingModel.from_pretrained(settings.embedding_model)
-
+    """Call Google AI Studio gemini-embedding-001 for each text."""
     all_embeddings: list[list[float]] = []
-    for i in range(0, len(texts), 5):
-        # Cast needed: get_embeddings expects List[str | TextEmbeddingInput] but
-        # list is invariant — list[str] is not assignable despite str being valid.
-        batch: list[Any] = texts[i : i + 5]
-        result = model.get_embeddings(batch)
-        all_embeddings.extend([e.values for e in result])
-
+    for text in texts:
+        result = _genai_client.models.embed_content(
+            model=settings.embedding_model,
+            contents=text,
+            config=genai_types.EmbedContentConfig(output_dimensionality=768),
+        )
+        if not result.embeddings:
+            raise ValueError(f"No embeddings returned for: {text[:50]!r}")
+        values = result.embeddings[0].values
+        if values is None:
+            raise ValueError(f"Empty embedding values returned for: {text[:50]!r}")
+        all_embeddings.append(values)
     return all_embeddings
 
 

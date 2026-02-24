@@ -3,7 +3,6 @@ Telegram update handlers for Guardia Bot.
 """
 
 import asyncio
-import json
 import logging
 from pathlib import Path
 
@@ -77,6 +76,7 @@ You can ask me anything about your health records at any time. For example:
 /records — View a summary of your stored health records
 /help — This guide
 /start — Restart and see the welcome message
+/delete — Permanently delete all your data from Guardia (use with caution!)
 
 Please remember that Guardia is here for information and support. \
 For medical decisions, always speak with your healthcare provider.\
@@ -241,10 +241,8 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     )
 
     # Store health record from extraction
-    extraction_json = result.extraction or "{}"
     try:
-        record_data = json.loads(extraction_json)
-        health_record = HealthRecord.model_validate(record_data)
+        health_record = HealthRecord.model_validate(result.extraction)
 
         await asyncio.to_thread(
             db.update_document_type,
@@ -257,8 +255,8 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             document_id=doc_id,
             document_type=health_record.document_type.value,
             document_date=health_record.document_date,
-            primary_diagnosis=health_record.primary_diagnosis,
-            summary_json=extraction_json,
+            primary_diagnosis=health_record.primary_finding,
+            summary_json=health_record.model_dump_json(exclude_none=True),
         )
     except Exception as e:
         logger.warning(f"Could not parse extraction JSON for doc {doc_id}: {e}")

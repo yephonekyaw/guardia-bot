@@ -12,10 +12,8 @@ class Settings(BaseSettings):
     )
 
     telegram_token: str = Field(default="your_telegram_token", alias="TELEGRAM_TOKEN")
-    gcp_project: str = Field(default="your_gcp_project_id", alias="GCP_PROJECT")
-    gcp_region: str = Field(default="us-central1", alias="GCP_REGION")
-    medgemma_endpoint_id: str = Field(default="your_medgemma_endpoint_id", alias="MEDGEMMA_ENDPOINT_ID")
-    google_application_credentials: str = Field(default="path/to/your/service_account.json", alias="GOOGLE_APPLICATION_CREDENTIALS")
+    google_api_key: str = Field(default="your_google_api_key", alias="GOOGLE_API_KEY")
+    medgemma_base_url: str = Field(default="https://xxxx.ngrok-free.app", alias="MEDGEMMA_BASE_URL")
 
     db_path: str = "data/guardia.db"
     chroma_path: str = "data/chroma"
@@ -23,8 +21,8 @@ class Settings(BaseSettings):
     downloads_dir: str = "data/downloads"
 
     # Models
-    orchestration_model: str = "gemini-2.0-flash"
-    embedding_model: str = "text-embedding-004"
+    orchestration_model: str = "gemini-2.5-flash-lite"
+    embedding_model: str = "gemini-embedding-001"
 
     # Chunking
     max_chunk_size: int = 1000

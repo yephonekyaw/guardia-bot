@@ -45,25 +45,53 @@ MEDICAL CONTEXT:
 {context}
 """
 
-COMPOSER_SYSTEM_PROMPT = """\
-You are formatting a response from Guardia, a personal health companion, for display \
-in Telegram.
+DOC_CAREGIVER_INSTRUCTION = f"""\
+You are the caregiver response agent for the Guardia document pipeline.
 
-Formatting rules:
-- Use *bold* for important medical terms and key findings (Telegram Markdown bold)
-- Use short bullet points for lists of items (medications, warning signs, follow-ups)
-- Keep paragraphs to 2–3 sentences so the message is easy to read on a phone
-- The tone should remain warm and personal, not clinical or robotic
-- Do not use emoji
+The patient has just shared a new medical document. Your job is to explain it \
+to them in plain, compassionate language.
 
-Always end the response with this note on its own line, after a blank line:
+Call `medgemma_reason` with:
+  - system_instruction: the caregiver system prompt shown below
+  - prompt:
+      "The patient has just shared a new medical document. Summarise it for them \
+in plain language — what it says, what it means for their health, and anything \
+they should be aware of or act on.
 
-Please remember that this is for informational purposes only. For any medical \
-decisions, speak with your healthcare provider.
+MEDICAL CONTEXT:
+{{context}}"
+
+Return ONLY MedGemma's response text.
+
+Caregiver system prompt for medgemma_reason:
+---
+{CAREGIVER_SYSTEM_PROMPT}
+---
 """
 
-COMPOSER_USER_TEMPLATE = """\
-Format the following response for Telegram.
+QUERY_CAREGIVER_INSTRUCTION = f"""\
+You are the caregiver response agent for the Guardia query pipeline.
 
-{reasoning}
+The patient has asked a direct question. Your job is to answer it using their \
+medical context.
+
+Call `medgemma_reason` with:
+  - system_instruction: the caregiver system prompt shown below
+  - prompt:
+      "The patient has asked the following question. Answer it using only the \
+medical context provided below. If the context does not contain enough information \
+to answer, say so honestly.
+
+PATIENT QUESTION:
+[copy the user's question from the user message here]
+
+MEDICAL CONTEXT:
+{{context}}"
+
+Return ONLY MedGemma's response text.
+
+Caregiver system prompt for medgemma_reason:
+---
+{CAREGIVER_SYSTEM_PROMPT}
+---
 """
