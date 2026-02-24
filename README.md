@@ -82,6 +82,3 @@ Delivered through Telegram and capable of processing common medical documents, G
 
 ![](https://www.googleapis.com/download/storage/v1/b/kaggle-user-content/o/inbox%2F18564920%2F41a5f5671c5fd71264dda623b5761f8a%2FGuardia%20Bot.drawio.png?generation=1771313501183477&alt=media)
 
-# Evaluation Strategy
-
-# Privacy, Safety and Ethic

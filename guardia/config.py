@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,7 +11,7 @@ class Settings(BaseSettings):
     )
 
     telegram_token: str = Field(default="your_telegram_token", alias="TELEGRAM_TOKEN")
-    google_api_key: str = Field(default="your_google_api_key", alias="GOOGLE_API_KEY")
+    openai_api_key: str = Field(default="your_openai_api_key", alias="OPENAI_API_KEY")
     medgemma_base_url: str = Field(default="https://xxxx.ngrok-free.app", alias="MEDGEMMA_BASE_URL")
 
     db_path: str = "data/guardia.db"
@@ -21,8 +20,8 @@ class Settings(BaseSettings):
     downloads_dir: str = "data/downloads"
 
     # Models
-    orchestration_model: str = "gemini-2.5-flash-lite"
-    embedding_model: str = "gemini-embedding-001"
+    orchestration_model: str = "openai/gpt-4.1-nano"
+    embedding_model: str = "text-embedding-3-small"
 
     # Chunking
     max_chunk_size: int = 1000

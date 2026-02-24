@@ -7,10 +7,7 @@ Starts the Telegram bot with long-polling.
 import logging
 import os
 
-# Google AI Studio (not Vertex AI): route ADK model calls through AI Studio
-os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "0")
-
-from guardia.config import ensure_data_dirs, settings  # noqa: E402 (must come after env var)
+from guardia.config import ensure_data_dirs, settings
 
 # Configure logging
 logging.basicConfig(
@@ -31,8 +28,8 @@ def main() -> None:
     init_db()
     logger.info("Database initialised.")
 
-    # Expose GOOGLE_API_KEY to ADK and google-generativeai
-    os.environ.setdefault("GOOGLE_API_KEY", settings.google_api_key)
+    # OPENAI_API_KEY is used by ADK/LiteLLM for orchestration and by openai for embeddings
+    os.environ.setdefault("OPENAI_API_KEY", settings.openai_api_key)
 
     from guardia.telegram.bot import build_application
 

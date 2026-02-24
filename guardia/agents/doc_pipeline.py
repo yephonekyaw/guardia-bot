@@ -9,7 +9,7 @@ import uuid
 
 from google.adk.agents import LlmAgent, SequentialAgent
 from google.adk.runners import Runner
-from google.adk.tools import FunctionTool
+from google.adk.tools.function_tool import FunctionTool
 
 from guardia.agents.session import APP_NAME, PipelineResult, _session_service, run_pipeline
 from guardia.agents.tools import medgemma_reason, sqlite_get_records, vector_search
